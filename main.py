@@ -3,7 +3,8 @@
 # A one-page newspaper front page for the make.fun news-image-20261204
 # competition. Pure standard library: draws every pixel itself and writes
 # a PNG with zlib. No Pillow, no other dependency.
-# Run: python3 main.py  (writes entry.png next to this file)
+# Run: python3 main.py  (writes entry.png to $MAKEFUN_OUTPUT_DIR,
+# or next to this file when that variable is unset)
 
 import hashlib
 import math
@@ -857,10 +858,12 @@ def main():
     assert data1 == data2, "render is not deterministic"
     assert data1[:8] == b"\x89PNG\r\n\x1a\n", "bad PNG signature"
     assert len(data1) <= 1024 * 1024, "entry.png over 1 MiB: %d" % len(data1)
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, "entry.png")
+    outdir = os.environ.get("MAKEFUN_OUTPUT_DIR") or \
+        os.path.dirname(os.path.abspath(__file__))
+    out = os.path.join(outdir, "entry.png")
     with open(out, "wb") as f:
         f.write(data1)
+    os.chmod(out, 0o644)
     with open(out, "rb") as f:
         back = f.read()
     assert hashlib.sha256(back).hexdigest() == \
